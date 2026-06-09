@@ -2,11 +2,24 @@ import * as dotenv from 'dotenv';
 dotenv.config();
 
 import express, { Request, Response } from 'express';
+import cors from 'cors';
 import { AppDataSource } from './config/database';
+import authRoutes from './routes/auth.routes';
+import jobRoutes from './routes/job.routes';
+import paymentRoutes from './routes/payment.routes';
+import userRoutes from './routes/user.routes';
 
 const app = express();
+app.use(cors());
 app.use(express.json());
 
+// Routes
+app.use('/api/auth', authRoutes);
+app.use('/api/jobs', jobRoutes);
+app.use('/api/payments', paymentRoutes);
+app.use('/api/users', userRoutes);
+
+// Health check
 app.get('/', (req: Request, res: Response) => {
   res.json({ status: "ok" });
 });
