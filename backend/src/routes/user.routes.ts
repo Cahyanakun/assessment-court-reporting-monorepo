@@ -2,11 +2,60 @@ import { Router, Request, Response } from 'express';
 import { authenticate } from '../middlewares/auth.middleware';
 import { AppDataSource } from '../config/database';
 import { User, UserRole } from '../entities/User.entity';
+import * as userService from '../services/user.service';
 
 const router = Router();
 
 // Apply authentication middleware to all routes
 router.use(authenticate);
+
+/**
+ * @swagger
+ * /api/users/reporters/suggest:
+ *   get:
+ *     summary: Suggest reporters for a job
+ *     tags: [Users]
+ *     security:
+ *       - BearerAuth: []
+ *     parameters:
+ *       - in: query
+ *         name: job_id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: The Job ID to suggest reporters for
+ *     responses:
+ *       200:
+ *         description: List of suggested and other reporters
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 suggested:
+ *                   type: array
+ *                   items:
+ *                     $ref: '#/components/schemas/User'
+ *                 others:
+ *                   type: array
+ *                   items:
+ *                     $ref: '#/components/schemas/User'
+ *       400:
+ *         description: Bad request or validation error
+ */
+router.get('/reporters/suggest', async (req: Request, res: Response): Promise<void> => {
+  try {
+    const jobId = req.query.job_id as string;
+    if (!jobId) {
+      res.status(400).json({ message: 'job_id is required' });
+      return;
+    }
+    const result = await userService.suggestReporters(jobId);
+    res.status(200).json(result);
+  } catch (error: any) {
+    res.status(400).json({ message: error.message });
+  }
+});
 
 /**
  * @swagger
