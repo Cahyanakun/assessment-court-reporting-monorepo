@@ -1,5 +1,8 @@
 import { DataSource } from 'typeorm';
 import * as dotenv from 'dotenv';
+import { User } from '../entities/User.entity';
+import { Job } from '../entities/Job.entity';
+import { Payment } from '../entities/Payment.entity';
 
 dotenv.config();
 
@@ -12,5 +15,5 @@ export const AppDataSource = new DataSource({
   database: process.env.DB_NAME || 'court_reporting',
   synchronize: true,
   logging: false,
-  entities: [],
+  entities: [User, Job, Payment],
 });
