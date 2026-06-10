@@ -144,3 +144,20 @@ assessment-court-reporting-monorepo/
 │       └── types/
 └── package.json
 ```
+
+## 12. Sample Outputs / Screenshots
+
+### Login Page
+![Login Page](screenshots/login.png)
+
+### Dashboard
+![Dashboard Page](screenshots/dashboard.png)
+
+### Job Detail - Assign Reporter
+![Job Detail Page - Assign Reporter Section](screenshots/job-detail-assign-reporter.png)
+
+### Job Detail - Completed Job
+![Job Detail Page - Completed Job](screenshots/job-detail-completed.png)
+
+### Payment Calculation
+![Payment Page - Calculated Payment Results](screenshots/payment.png)
