@@ -6,25 +6,46 @@ export async function createJob(data: {
   case_name: string;
   duration: number;
   location_type: LocationType;
+  location?: string;
 }): Promise<Job> {
   const jobRepository = AppDataSource.getRepository(Job);
   const job = jobRepository.create({
     case_name: data.case_name,
     duration: data.duration,
     location_type: data.location_type,
+    location: data.location,
     status: JobStatus.NEW,
   });
   return await jobRepository.save(job);
 }
 
-export async function getAllJobs(): Promise<Job[]> {
+export async function getAllJobs(userId: string, role: string): Promise<Job[]> {
   const jobRepository = AppDataSource.getRepository(Job);
-  return await jobRepository.find({
-    relations: {
-      reporter: true,
-      editor: true,
-    },
-  });
+  if (role === 'admin') {
+    return await jobRepository.find({
+      relations: {
+        reporter: true,
+        editor: true,
+      },
+    });
+  } else if (role === 'reporter') {
+    return await jobRepository.find({
+      where: { reporter: { id: userId } },
+      relations: {
+        reporter: true,
+        editor: true,
+      },
+    });
+  } else if (role === 'editor') {
+    return await jobRepository.find({
+      where: { editor: { id: userId } },
+      relations: {
+        reporter: true,
+        editor: true,
+      },
+    });
+  }
+  return [];
 }
 
 export async function getJobById(id: string): Promise<Job> {

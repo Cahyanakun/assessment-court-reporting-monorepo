@@ -38,6 +38,9 @@ export class Job {
   })
   location_type!: LocationType;
 
+  @Column({ type: 'varchar', nullable: true })
+  location!: string | null;
+
   @Column({
     type: 'enum',
     enum: JobStatus,

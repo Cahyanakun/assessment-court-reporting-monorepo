@@ -1,11 +1,13 @@
 import { useState } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient, useQueries } from '@tanstack/react-query';
 import useAuthStore from 'src/store/authStore';
 import { getJobs, createJob } from 'src/api/jobs';
+import { getPaymentByJob } from 'src/api/payments';
 import JobCard from 'src/components/JobCard';
 import { Button } from 'src/components/ui/button';
 import { Input } from 'src/components/ui/input';
 import { Label } from 'src/components/ui/label';
+import { FolderOpen } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -31,6 +33,7 @@ export default function DashboardPage() {
   const [caseName, setCaseName] = useState('');
   const [duration, setDuration] = useState('');
   const [locationType, setLocationType] = useState<'physical' | 'remote'>('physical');
+  const [location, setLocation] = useState('');
   const [submitError, setSubmitError] = useState<string | null>(null);
 
   const isAdmin = user?.role === 'admin';
@@ -40,6 +43,31 @@ export default function DashboardPage() {
     queryKey: ['jobs'],
     queryFn: getJobs,
   });
+
+  // Fetch payments for completed jobs
+  const completedJobs = jobs ? jobs.filter((job) => job.status === 'COMPLETED') : [];
+
+  const paymentQueries = useQueries({
+    queries: completedJobs.map((job) => ({
+      queryKey: ['payments', job.id],
+      queryFn: () => getPaymentByJob(job.id),
+      enabled: !!jobs,
+    })),
+  });
+
+  const getPaymentTotalForJob = (jobId: string, jobStatus: string) => {
+    if (jobStatus !== 'COMPLETED') return null;
+    const completedIdx = completedJobs.findIndex((j) => j.id === jobId);
+    if (completedIdx === -1) return null;
+
+    const query = paymentQueries[completedIdx];
+    if (!query || !query.data || query.isLoading) return null;
+
+    const payments = query.data;
+    if (payments.length === 0) return null;
+
+    return payments.reduce((sum, p) => sum + Number(p.amount), 0);
+  };
 
   // Create job mutation
   const createMutation = useMutation({
@@ -58,17 +86,20 @@ export default function DashboardPage() {
     setCaseName('');
     setDuration('');
     setLocationType('physical');
+    setLocation('');
     setSubmitError(null);
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!caseName.trim() || !duration) return;
-
+    if (locationType === 'physical' && !location.trim()) return;
+ 
     createMutation.mutate({
       case_name: caseName.trim(),
       duration: parseInt(duration, 10),
       location_type: locationType,
+      location: locationType === 'physical' ? location.trim() : null,
     });
   };
 
@@ -76,8 +107,8 @@ export default function DashboardPage() {
     <div className="space-y-8 animate-in fade-in duration-300">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-foreground">Dashboard</h1>
-          <p className="text-muted-foreground mt-1">
+          <h1 className="text-3xl font-bold tracking-tight text-text-primary">Dashboard</h1>
+          <p className="text-text-secondary mt-1">
             Manage and track legal court reporting workflows.
           </p>
         </div>
@@ -85,11 +116,11 @@ export default function DashboardPage() {
         {isAdmin && (
           <Dialog open={open} onOpenChange={(val) => { setOpen(val); if (!val) resetForm(); }}>
             <DialogTrigger asChild>
-              <Button className="bg-indigo-600 text-white hover:bg-indigo-700">
+              <Button className="bg-accent text-white hover:bg-accent-hover">
                 Create Job
               </Button>
             </DialogTrigger>
-            <DialogContent className="sm:max-w-[425px]">
+            <DialogContent className="sm:max-w-[425px] bg-surface border-border text-text-primary">
               <DialogHeader>
                 <DialogTitle>Create New Job</DialogTitle>
               </DialogHeader>
@@ -135,14 +166,34 @@ export default function DashboardPage() {
                   </Select>
                 </div>
 
+                {locationType === 'physical' && (
+                  <div className="space-y-2 animate-in fade-in duration-200">
+                    <Label htmlFor="location">City / Location</Label>
+                    <Input
+                      id="location"
+                      placeholder="e.g. Jakarta"
+                      required
+                      value={location}
+                      onChange={(e) => setLocation(e.target.value)}
+                      disabled={createMutation.isPending}
+                    />
+                  </div>
+                )}
+ 
                 {submitError && (
                   <p className="text-sm font-medium text-destructive">{submitError}</p>
                 )}
-
+ 
                 <DialogFooter className="pt-4">
                   <Button
                     type="submit"
-                    disabled={createMutation.isPending || !caseName.trim() || !duration}
+                    disabled={
+                      createMutation.isPending ||
+                      !caseName.trim() ||
+                      !duration ||
+                      (locationType === 'physical' && !location.trim())
+                    }
+                    className="bg-accent hover:bg-accent-hover text-white"
                   >
                     {createMutation.isPending ? 'Creating...' : 'Create Job'}
                   </Button>
@@ -182,15 +233,22 @@ export default function DashboardPage() {
         </div>
       ) : jobs && jobs.length > 0 ? (
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {jobs.map((job) => (
-            <JobCard key={job.id} job={job} />
-          ))}
+          {[...jobs]
+            .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+            .map((job) => (
+              <JobCard
+                key={job.id}
+                job={job}
+                paymentTotal={getPaymentTotalForJob(job.id, job.status)}
+              />
+            ))}
         </div>
       ) : (
-        <div className="rounded-xl border-2 border-dashed border-border p-12 text-center">
-          <p className="text-lg font-medium text-muted-foreground">No jobs found</p>
-          <p className="text-sm text-muted-foreground mt-1">
-            {isAdmin ? 'Click "Create Job" to get started.' : 'Check back later for assigned jobs.'}
+        <div className="flex flex-col items-center justify-center text-center py-20 px-4 border border-dashed border-border rounded-xl min-h-[400px]">
+          <FolderOpen className="h-12 w-12 text-text-secondary mb-4 opacity-70" />
+          <h3 className="text-lg font-semibold text-text-secondary">No jobs available</h3>
+          <p className="text-sm text-text-secondary mt-1">
+            Jobs assigned to you will appear here.
           </p>
         </div>
       )}

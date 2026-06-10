@@ -35,21 +35,33 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 px-4 py-12 sm:px-6 lg:px-8">
+    <div
+      style={{
+        position: 'fixed',
+        inset: 0,
+        width: '100vw',
+        height: '100vh',
+        background: 'var(--background)',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center'
+      }}
+      className="px-4 py-12 sm:px-6 lg:px-8"
+    >
       <div className="w-full max-w-md space-y-8">
-        <Card className="border-slate-800 bg-slate-900/80 text-slate-100 shadow-2xl backdrop-blur-md">
+        <Card className="border-border bg-surface text-text-primary shadow-lg">
           <CardHeader className="space-y-1 text-center">
-            <CardTitle className="text-3xl font-bold tracking-tight bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">
+            <CardTitle className="text-3xl font-bold tracking-tight text-text-primary">
               Court Reporting
             </CardTitle>
-            <CardDescription className="text-sm font-medium text-indigo-300/80">
+            <CardDescription className="text-sm font-medium text-text-secondary">
               Workflow Manager
             </CardDescription>
           </CardHeader>
           <form onSubmit={handleSubmit}>
             <CardContent className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="email" className="text-slate-300">
+                <Label htmlFor="email" className="text-text-secondary">
                   Email Address
                 </Label>
                 <Input
@@ -60,11 +72,11 @@ export default function LoginPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   disabled={loading}
-                  className="border-slate-700 bg-slate-950 text-slate-100 placeholder-slate-500 focus:border-indigo-500 focus:ring-indigo-500"
+                  className="bg-[#1A1D27] text-[#F1F5F9] placeholder-[#94A3B8] border border-[#2E3248] focus:border-[#6C63FF] focus:ring-[#6C63FF] focus-visible:ring-[#6C63FF]"
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="password" className="text-slate-300">
+                <Label htmlFor="password" className="text-text-secondary">
                   Password
                 </Label>
                 <Input
@@ -74,7 +86,7 @@ export default function LoginPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   disabled={loading}
-                  className="border-slate-700 bg-slate-950 text-slate-100 placeholder-slate-500 focus:border-indigo-500 focus:ring-indigo-500"
+                  className="bg-[#1A1D27] text-[#F1F5F9] placeholder-[#94A3B8] border border-[#2E3248] focus:border-[#6C63FF] focus:ring-[#6C63FF] focus-visible:ring-[#6C63FF]"
                 />
               </div>
 
@@ -89,7 +101,7 @@ export default function LoginPage() {
               <Button
                 type="submit"
                 disabled={loading}
-                className="w-full bg-gradient-to-r from-indigo-500 to-purple-600 text-white hover:from-indigo-600 hover:to-purple-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:ring-offset-slate-900 transition-all duration-200"
+                className="w-full bg-accent hover:bg-accent-hover text-white focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2 transition-all duration-200"
               >
                 {loading ? (
                   <span className="flex items-center justify-center gap-2">

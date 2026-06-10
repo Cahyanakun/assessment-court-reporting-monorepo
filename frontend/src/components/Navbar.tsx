@@ -27,20 +27,29 @@ export default function Navbar() {
     return 'bg-slate-500/10 text-slate-500 border-slate-500/25 hover:bg-slate-500/20';
   };
 
+  const formatName = (name: string) => {
+    if (!name) return '';
+    return name
+      .toLowerCase()
+      .split(' ')
+      .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+      .join(' ');
+  };
+
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+    <header className="sticky top-0 z-50 w-full border-b border-border bg-surface/95 backdrop-blur supports-[backdrop-filter]:bg-surface/60">
       <div className="flex h-14 items-center justify-between px-6">
         <div className="flex items-center gap-2">
-          <span className="font-bold text-lg tracking-tight text-foreground">
+          <span className="font-bold text-lg tracking-tight text-text-primary">
             Court Reporting
           </span>
         </div>
         <div className="flex items-center gap-4">
           {user && (
-            <div className="flex items-center gap-2 text-sm text-muted-foreground">
-              <span>{user.name}</span>
-              <span>•</span>
-              <Badge variant="outline" className={getRoleBadgeClass(user.role)}>
+            <div className="flex items-center gap-2 text-sm text-text-secondary">
+              <span className="text-text-primary">{formatName(user.name)}</span>
+              {/* <span>•</span> */}
+              <Badge variant="outline" className={`${getRoleBadgeClass(user.role)} capitalize`}>
                 {user.role}
               </Badge>
             </div>
@@ -49,7 +58,7 @@ export default function Navbar() {
             variant="ghost"
             size="sm"
             onClick={handleLogout}
-            className="text-muted-foreground hover:text-foreground"
+            className="text-text-secondary hover:text-text-primary hover:bg-surface-2"
           >
             Log out
           </Button>

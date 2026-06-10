@@ -58,23 +58,23 @@ export default function PaymentPage() {
     },
   });
 
-  const formatIDR = (value: number) => {
+  const formatIDR = (value: number | string) => {
     return new Intl.NumberFormat('id-ID', {
       style: 'currency',
       currency: 'IDR',
       minimumFractionDigits: 0,
-    }).format(value);
+    }).format(Number(value));
   };
 
   const getStatusBadgeClass = (status: string) => {
     switch (status) {
       case 'approved':
-        return 'bg-emerald-500/10 text-emerald-500 border-emerald-500/25';
+        return 'bg-success/10 text-success border-success/25';
       case 'rejected':
-        return 'bg-rose-500/10 text-rose-500 border-rose-500/25';
+        return 'bg-danger/10 text-danger border-danger/25';
       case 'pending':
       default:
-        return 'bg-amber-500/10 text-amber-500 border-amber-500/25';
+        return 'bg-warning/10 text-warning border-warning/25';
     }
   };
 
@@ -118,44 +118,53 @@ export default function PaymentPage() {
 
   return (
     <div className="space-y-8 animate-in fade-in duration-300">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b pb-6">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b pb-6 border-border">
         <div>
           <div className="flex items-center gap-3">
             <Button
               variant="outline"
               size="icon"
               onClick={() => navigate(`/jobs/${id}`)}
-              className="h-8 w-8 text-muted-foreground hover:text-foreground"
+              className="h-8 w-8 text-text-secondary hover:text-text-primary border-border bg-surface hover:bg-surface-2"
             >
               <ArrowLeft className="h-4 w-4" />
             </Button>
-            <h1 className="text-3xl font-bold tracking-tight text-foreground">Payments</h1>
+            <h1 className="text-3xl font-bold tracking-tight text-text-primary">Payments</h1>
           </div>
           {jobInfo && (
-            <p className="text-muted-foreground mt-2 text-sm">
-              Case: <span className="font-semibold text-foreground">{jobInfo.case_name}</span> • Duration:{' '}
-              <span className="font-semibold text-foreground">{jobInfo.duration} mins</span>
+            <p className="text-text-secondary mt-2 text-sm">
+              Case: <span className="font-semibold text-text-primary">{jobInfo.case_name}</span> • Duration:{' '}
+              <span className="font-semibold text-text-primary">{jobInfo.duration} mins</span>
             </p>
           )}
         </div>
 
-        <Button
-          onClick={() => calculateMutation.mutate()}
-          disabled={calculateMutation.isPending}
-          className="bg-indigo-600 text-white hover:bg-indigo-700 flex items-center gap-2"
-        >
-          <Calculator className="h-4 w-4" />
-          {calculateMutation.isPending ? 'Calculating...' : 'Calculate Payment'}
-        </Button>
+        <div className="flex items-center gap-3">
+          <Button
+            onClick={() => calculateMutation.mutate()}
+            disabled={calculateMutation.isPending}
+            className="bg-accent text-white hover:bg-accent-hover flex items-center gap-2"
+          >
+            <Calculator className="h-4 w-4" />
+            {calculateMutation.isPending ? 'Calculating...' : 'Calculate Payment'}
+          </Button>
+          <Button
+            variant="outline"
+            className="border-border text-text-primary bg-surface hover:bg-surface-2"
+            onClick={() => navigate(`/jobs/${id}`)}
+          >
+            Back
+          </Button>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
         {/* Payments Table Panel */}
         <div className="lg:col-span-2 space-y-6">
-          <Card className="border-border">
+          <Card className="border-border bg-surface text-text-primary">
             <CardHeader>
-              <CardTitle className="text-lg font-bold">Payment Records</CardTitle>
-              <CardDescription>
+              <CardTitle className="text-lg font-bold text-text-primary">Payment Records</CardTitle>
+              <CardDescription className="text-text-secondary">
                 Review and update payout status for assigned reporters and editors.
               </CardDescription>
             </CardHeader>
@@ -163,23 +172,23 @@ export default function PaymentPage() {
               {payments && payments.length > 0 ? (
                 <Table>
                   <TableHeader>
-                    <TableRow>
-                      <TableHead>User</TableHead>
-                      <TableHead>Role</TableHead>
-                      <TableHead>Amount</TableHead>
-                      <TableHead>Status</TableHead>
-                      <TableHead className="text-right">Actions</TableHead>
+                    <TableRow className="border-border">
+                      <TableHead className="text-text-secondary">User</TableHead>
+                      <TableHead className="text-text-secondary">Role</TableHead>
+                      <TableHead className="text-text-secondary">Amount</TableHead>
+                      <TableHead className="text-text-secondary">Status</TableHead>
+                      <TableHead className="text-right text-text-secondary">Actions</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {payments.map((p) => (
-                      <TableRow key={p.id}>
+                      <TableRow key={p.id} className="border-border hover:bg-surface-2/30">
                         <TableCell>
                           <div>
-                            <span className="font-medium text-sm text-foreground block">
+                            <span className="font-medium text-sm text-text-primary block">
                               {p.user.name}
                             </span>
-                            <span className="text-xs text-muted-foreground block">{p.user.email}</span>
+                            <span className="text-xs text-text-secondary block">{p.user.email}</span>
                           </div>
                         </TableCell>
                         <TableCell>
@@ -187,14 +196,14 @@ export default function PaymentPage() {
                             variant="outline"
                             className={
                               p.role_type === 'reporter'
-                                ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/25 capitalize'
-                                : 'bg-amber-500/10 text-amber-500 border-amber-500/25 capitalize'
+                                ? 'bg-success/10 text-success border-success/25 capitalize'
+                                : 'bg-warning/10 text-warning border-warning/25 capitalize'
                             }
                           >
                             {p.role_type}
                           </Badge>
                         </TableCell>
-                        <TableCell className="font-medium">{formatIDR(p.amount)}</TableCell>
+                        <TableCell className="font-medium text-text-primary">{formatIDR(p.amount)}</TableCell>
                         <TableCell>
                           <Badge variant="outline" className={getStatusBadgeClass(p.status)}>
                             {p.status}
@@ -209,7 +218,7 @@ export default function PaymentPage() {
                               onClick={() =>
                                 updateStatusMutation.mutate({ paymentId: p.id, status: 'approved' })
                               }
-                              className="h-8 w-8 text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50"
+                              className="h-8 w-8 text-success hover:text-success/90 hover:bg-success/10"
                             >
                               <CheckCircle2 className="h-4 w-4" />
                             </Button>
@@ -220,7 +229,7 @@ export default function PaymentPage() {
                               onClick={() =>
                                 updateStatusMutation.mutate({ paymentId: p.id, status: 'rejected' })
                               }
-                              className="h-8 w-8 text-rose-600 hover:text-rose-700 hover:bg-rose-50"
+                              className="h-8 w-8 text-danger hover:text-danger/90 hover:bg-danger/10"
                             >
                               <XCircle className="h-4 w-4" />
                             </Button>
@@ -231,7 +240,7 @@ export default function PaymentPage() {
                   </TableBody>
                 </Table>
               ) : (
-                <div className="py-8 text-center text-muted-foreground text-sm italic">
+                <div className="py-8 text-center text-text-secondary text-sm italic">
                   No payment records found. Click "Calculate Payment" to generate payout records.
                 </div>
               )}
@@ -242,48 +251,48 @@ export default function PaymentPage() {
         {/* Calculation Result Summary Panel */}
         <div>
           {calcResult ? (
-            <Card className="border-border bg-slate-50/50 dark:bg-slate-900/30">
+            <Card className="border-border bg-surface text-text-primary">
               <CardHeader>
-                <CardTitle className="text-lg font-bold">Calculation Result</CardTitle>
-                <CardDescription>Generated invoice summary details.</CardDescription>
+                <CardTitle className="text-lg font-bold text-text-primary">Calculation Result</CardTitle>
+                <CardDescription className="text-text-secondary">Generated invoice summary details.</CardDescription>
               </CardHeader>
               <CardContent className="space-y-6">
                 {/* Reporter breakdown */}
                 {calcResult.reporter && (
-                  <div className="flex justify-between border-b pb-3 text-sm">
+                  <div className="flex justify-between border-b border-border pb-3 text-sm">
                     <div>
-                      <span className="font-medium text-foreground block">
+                      <span className="font-medium text-text-primary block">
                         {calcResult.reporter.name}
                       </span>
-                      <span className="text-xs text-muted-foreground block mt-0.5">Court Reporter</span>
+                      <span className="text-xs text-text-secondary block mt-0.5">Court Reporter</span>
                     </div>
-                    <span className="font-semibold">{formatIDR(calcResult.reporter.amount)}</span>
+                    <span className="font-semibold text-text-primary">{formatIDR(calcResult.reporter.amount)}</span>
                   </div>
                 )}
 
                 {/* Editor breakdown */}
                 {calcResult.editor && (
-                  <div className="flex justify-between border-b pb-3 text-sm">
+                  <div className="flex justify-between border-b border-border pb-3 text-sm">
                     <div>
-                      <span className="font-medium text-foreground block">{calcResult.editor.name}</span>
-                      <span className="text-xs text-muted-foreground block mt-0.5">Editor</span>
+                      <span className="font-medium text-text-primary block">{calcResult.editor.name}</span>
+                      <span className="text-xs text-text-secondary block mt-0.5">Editor</span>
                     </div>
-                    <span className="font-semibold">{formatIDR(calcResult.editor.amount)}</span>
+                    <span className="font-semibold text-text-primary">{formatIDR(calcResult.editor.amount)}</span>
                   </div>
                 )}
 
                 {/* Total */}
                 <div className="flex justify-between items-center pt-2">
-                  <span className="font-bold text-sm text-foreground">Total Payout</span>
-                  <span className="font-extrabold text-xl text-indigo-600">
+                  <span className="font-bold text-sm text-text-primary">Total Payout</span>
+                  <span className="font-extrabold text-xl text-accent">
                     {formatIDR(calcResult.total)}
                   </span>
                 </div>
               </CardContent>
             </Card>
           ) : (
-            <Card className="border-border border-dashed bg-slate-50/20">
-              <CardContent className="py-12 text-center text-muted-foreground text-sm">
+            <Card className="border-border border-dashed bg-surface/50 text-text-secondary">
+              <CardContent className="py-12 text-center text-text-secondary text-sm">
                 No calculation has been performed yet. Click the button above to run calculations.
               </CardContent>
             </Card>

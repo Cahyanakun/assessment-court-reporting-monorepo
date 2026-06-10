@@ -5,16 +5,21 @@ export interface Job {
   case_name: string;
   duration: number;
   location_type: 'physical' | 'remote';
+  location?: string | null;
   status: 'NEW' | 'ASSIGNED' | 'TRANSCRIBED' | 'REVIEWED' | 'COMPLETED';
   reporter?: {
     id: string;
     name: string;
     email: string;
+    location?: string | null;
+    rate: number;
   } | null;
   editor?: {
     id: string;
     name: string;
     email: string;
+    location?: string | null;
+    rate: number;
   } | null;
   createdAt: string;
   updatedAt: string;
@@ -34,6 +39,7 @@ export async function createJob(data: {
   case_name: string;
   duration: number;
   location_type: 'physical' | 'remote';
+  location?: string | null;
 }): Promise<Job> {
   const response = await api.post('/jobs', data);
   return response.data;

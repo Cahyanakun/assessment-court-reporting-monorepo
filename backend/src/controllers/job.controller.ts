@@ -3,11 +3,12 @@ import * as jobService from '../services/job.service';
 
 export async function createJob(req: Request, res: Response): Promise<void> {
   try {
-    const { case_name, duration, location_type } = req.body;
+    const { case_name, duration, location_type, location } = req.body;
     const result = await jobService.createJob({
       case_name,
       duration,
       location_type,
+      location,
     });
     res.status(201).json(result);
   } catch (error: any) {
@@ -17,7 +18,12 @@ export async function createJob(req: Request, res: Response): Promise<void> {
 
 export async function getAllJobs(req: Request, res: Response): Promise<void> {
   try {
-    const result = await jobService.getAllJobs();
+    const { id: userId, role } = req.user || {};
+    if (!userId || !role) {
+      res.status(401).json({ message: 'Unauthorized' });
+      return;
+    }
+    const result = await jobService.getAllJobs(userId, role);
     res.status(200).json(result);
   } catch (error: any) {
     res.status(400).json({ message: error.message });
